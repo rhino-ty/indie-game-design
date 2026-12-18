@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Retention curve from two measured points, and LTV from it. Standard library only.
 
-Fits a power law D(n) = D1 * n^(-b) through D1 and one later day. Real
-retention curves flatten like a power law; an exponential fit through the same
-points underestimates late days badly.
+Fits a power law D(n) = D1 * n^(-b) through D1 and one later day. Mobile
+retention is commonly modelled this way (GameAnalytics fits a power law to D1,
+D3 and D7, and calls long extrapolations optimistic). Two points always fit
+exactly, so there is no error estimate: check the curve against a third
+measured day before trusting late-day or LTV numbers.
 
 Examples
   python3 retention.py --d1 0.40 --dn 7=0.15

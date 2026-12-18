@@ -6,8 +6,7 @@ AI: The Somnium Files, Ace Attorney, Undertale (텍스트+경량 액션)
 
 ## 장르 정의
 그래픽보다 텍스트와 선택이 핵심 경험인 장르.
-**1인 개발의 가장 현실적인 "퀄리티 높은 게임" 경로**.
-그래픽 부담을 스토리와 캐릭터로 완전히 대체할 수 있다.
+그래픽 부담이 적어 1인 개발에 맞는 편이다. 대신 **글의 양이 곧 개발량**이고, 분기마다 그 양이 늘어난다.
 
 ---
 
@@ -16,7 +15,7 @@ AI: The Somnium Files, Ace Attorney, Undertale (텍스트+경량 액션)
 ```
 비주얼노벨 (VN):
   이미지 + 텍스트 + 선택지
-  예) 페이트, DDLC, AI: 소름니움 파일즈
+  예) 페이트, DDLC, AI: 솜니움 파일
   
 텍스트 어드벤처:
   텍스트만으로 세계를 묘사, 조사/이동/대화
@@ -56,7 +55,7 @@ AI: The Somnium Files, Ace Attorney, Undertale (텍스트+경량 액션)
 ### 텍스트 연출 기법
 
 ```
-속도감:
+속도감 (작법 관례, 연구 근거는 없다):
   문장 단위 출력 속도로 긴장감 조절
   - 빠름: 일상 대화, 행동
   - 느림: 감정적 순간, 반전
@@ -69,7 +68,7 @@ AI: The Somnium Files, Ace Attorney, Undertale (텍스트+경량 액션)
   굵게 = 강조/충격  |  기울임 = 내면의 목소리  |  [색상] = 캐릭터 색상 코딩
 
 사운드 트리거:
-  텍스트 출력 중 SFX → 몰입도 극적으로 상승
+  텍스트 출력에 맞춘 SFX. 소리를 켜고 끈 실험에서 몰입 · 긴장 평가가 함께 달라졌다 (Nacke 외 2010, FPS 대상)
   예) 총성 묘사 + 총소리 SFX 동시 출력
 ```
 
@@ -79,11 +78,12 @@ AI: The Somnium Files, Ace Attorney, Undertale (텍스트+경량 액션)
 # Disco Elysium 스타일 스킬 체크
 import random
 
+# Disco Elysium 은 능력치 4개 × 스킬 6개 = 24개
 SKILLS = {
-    'intellect':  ['logic', 'encyclopedia', 'rhetoric', 'drama', 'conceptualization'],
-    'psyche':     ['volition', 'inland_empire', 'empathy', 'authority', 'suggestion'],
-    'physique':   ['endurance', 'pain_threshold', 'physical_instrument', 'electrochemistry'],
-    'motorics':   ['hand_eye_coordination', 'perception', 'reaction_speed', 'composure'],
+    'intellect': ['logic', 'encyclopedia', 'rhetoric', 'drama', 'conceptualization', 'visual_calculus'],
+    'psyche':    ['volition', 'inland_empire', 'empathy', 'authority', 'esprit_de_corps', 'suggestion'],
+    'physique':  ['endurance', 'pain_threshold', 'physical_instrument', 'electrochemistry', 'shivers', 'half_light'],
+    'motorics':  ['hand_eye_coordination', 'perception', 'reaction_speed', 'savoir_faire', 'interfacing', 'composure'],
 }
 
 def skill_check(skill_level: int, difficulty: int) -> dict:
@@ -91,8 +91,14 @@ def skill_check(skill_level: int, difficulty: int) -> dict:
     2d6 + 스킬 vs 난이도
     스킬 판정이 단순 성공/실패가 아니라 정도(degree)가 있음
     """
-    roll = random.randint(1, 6) + random.randint(1, 6)
+    d1, d2 = random.randint(1, 6), random.randint(1, 6)
+    roll = d1 + d2
     total = roll + skill_level
+    # Disco Elysium 규칙: 6-6 은 무조건 성공, 1-1 은 무조건 실패
+    if (d1, d2) == (6, 6):
+        total = max(total, difficulty)
+    elif (d1, d2) == (1, 1):
+        total = min(total, difficulty - 1)
     margin = total - difficulty
     
     return {
@@ -101,7 +107,7 @@ def skill_check(skill_level: int, difficulty: int) -> dict:
         'difficulty': difficulty,
         'result': 'success' if margin >= 0 else 'failure',
         'margin': margin,
-        # 실패도 재밌는 결과로 — 단순 "안 됨"이 아님
+        # 실패도 재밌는 결과로: 단순 "안 됨"이 아님
         'flavor': '압도적 성공' if margin >= 4 else
                   '성공' if margin >= 0 else
                   '아슬아슬 실패' if margin >= -3 else '완전한 실패',
@@ -110,32 +116,40 @@ def skill_check(skill_level: int, difficulty: int) -> dict:
 
 ### 선택-결과 추적 시스템
 
+조건은 문자열로 적어 두고 데이터처럼 읽는다. 문자열을 코드로 실행(`eval`)하지 않는다.
+대본 파일의 조건이 그대로 코드가 되면 오타 하나가 게임을 멈추고, 모드나 외부 대본이 임의 코드를 돌릴 수 있다.
+
 ```python
-# 선택의 장기 영향 추적
+# 선택의 장기 영향 추적: 조건은 "AND" 로만 묶고, 앞에 "NOT" 을 붙일 수 있다
+ENDING_CONDITIONS = {
+    'merchant_ending': 'helped_merchant AND NOT betrayed_guild',
+    'guild_ending':    'betrayed_guild',
+}
+
 class NarrativeFlags:
-    """
-    선택지의 결과를 플래그로 관리
-    단기 결과 + 장기 결과가 분리됨 (위쳐 스타일)
-    """
+    """선택의 결과를 플래그로 남긴다. 즉시 반영할 대사와 나중에 볼 플래그를 나눈다."""
     def __init__(self):
-        self.flags: dict[str, any] = {}
+        self.flags: dict[str, bool] = {}
         self.history: list[dict] = []
-    
-    def set(self, key: str, value: any, context: str = ""):
+
+    def set(self, key: str, value: bool = True, context: str = ""):
         self.flags[key] = value
         self.history.append({'flag': key, 'value': value, 'context': context})
-    
+
     def check(self, condition: str) -> bool:
-        # 조건 예시: "helped_merchant AND NOT betrayed_guild"
-        # 간단 구현: 실제론 파서 필요
-        return eval(condition.replace('AND', 'and').replace('NOT', 'not'),
-                   {k: bool(v) for k, v in self.flags.items()})
-    
-    def get_ending_conditions(self) -> list[str]:
-        """현재 플래그 상태로 도달 가능한 엔딩 목록"""
-        return [key for key, condition in ENDING_CONDITIONS.items()
-                if self.check(condition)]
+        for term in condition.split(' AND '):
+            term = term.strip()
+            negate = term.startswith('NOT ')
+            name = term[4:].strip() if negate else term
+            if self.flags.get(name, False) == negate:
+                return False
+        return True
+
+    def reachable_endings(self) -> list[str]:
+        return [name for name, cond in ENDING_CONDITIONS.items() if self.check(cond)]
 ```
+
+OR · 괄호가 필요해지면 Ink 나 Ren'Py 처럼 조건 문법을 가진 도구로 옮길 때다.
 
 ### 대화 분기 설계 (복잡도 관리)
 
@@ -169,27 +183,26 @@ class NarrativeFlags:
 ```python
 VOLUME_GUIDE = {
     'short_vn': {          # 단편 VN
-        'words': '10,000~30,000자',
+        'length': '한국어 1만~3만 자',
         'cg_scenes': '5~15장',
         'endings': '2~3개',
         'dev_time_solo': '1~3개월',
         'price': '$2.99~$7.99',
     },
     'standard_vn': {       # 표준 VN
-        'words': '100,000~300,000자',
+        'length': '한국어 10만~30만 자',
         'cg_scenes': '30~100장',
         'endings': '4~8개',
         'dev_time_solo': '6~18개월',
         'price': '$9.99~$19.99',
     },
     'text_rpg': {          # 텍스트 RPG (Disco Elysium 급)
-        'words': '500,000~1,000,000자',
-        'dialogue_nodes': '10,000~30,000',
+        'length': 'Disco Elysium 은 영어 약 100만 단어로 알려져 있다 (한국어 글자 수와 단위가 다르다)',
         'dev_time': '팀 필요 (2~5년)',
         'price': '$19.99~$39.99',
     },
     '1인_현실적': {
-        'words': '30,000~80,000자',
+        'length': '한국어 3만~8만 자',
         'cg_or_sprite': '10~30장 (AI 생성 활용)',
         'endings': '3~5개',
         'dev_time_solo': '3~8개월',
@@ -208,7 +221,6 @@ VOLUME_GUIDE = {
 옵션 A: 순수 텍스트 어드벤처
   → 그래픽 0 필요, 텍스트 연출로 모든 감정 전달
   → Twine, Ink, Ren'Py 등 도구 활용
-  → Disco Elysium 초기 프로토타입이 이 방식
 
 옵션 B: 미니멀 비주얼노벨
   → 캐릭터 스프라이트 (AI 생성 + 포즈 변형)
@@ -223,7 +235,7 @@ VOLUME_GUIDE = {
 AI 생성 이미지 활용 시:
   → 스타일 일관성이 핵심 (같은 프롬프트 베이스 유지)
   → 상업적 사용 가능한 라이센스 확인 (Midjourney 정책 변동 있음)
-  → 배경/CG에 활용, 캐릭터는 직접 or 커뮤니션 권장
+  → 배경/CG에 활용, 캐릭터는 직접 그리거나 커미션 권장
 ```
 
 ---
@@ -259,16 +271,16 @@ DLC 전략:
 
 ```
 비주얼노벨 전용:
-  Ren'Py   — 업계 표준, Python 기반, 무료
+  Ren'Py: 업계 표준, Python 기반, 무료
              Steam/모바일 모두 지원
 
 범용 (텍스트 RPG):
-  Godot 4  — 자유도 높음, 커스텀 UI 쉬움
-  RPG Maker — 텍스트 RPG 전용 친화적 (but 엔진 느낌 강함)
+  Godot 4: 자유도 높음, 커스텀 UI 쉬움
+  RPG Maker: 텍스트 RPG 전용 친화적 (but 엔진 느낌 강함)
 
 텍스트 어드벤처 전용:
-  Twine    — 완전 브라우저 기반, 가장 빠른 프로토타이핑
-  Ink      — Unity/Godot 연동 가능한 내러티브 스크립팅 언어
+  Twine: 완전 브라우저 기반, 가장 빠른 프로토타이핑
+  Ink: Unity/Godot 연동 가능한 내러티브 스크립팅 언어
 
 권장:
   "순수 VN" → Ren'Py

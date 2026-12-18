@@ -4,6 +4,37 @@ All notable changes to this skill are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the version in `SKILL.md` (`metadata.version`) follows [Semantic Versioning](https://semver.org/).
 
+## [2.1.0] - 2026-12-18
+
+Review before submitting to the Claude plugin directory: every reference file read, eight beginner and engine scenarios run with the skill, and the game-design and psychology claims checked against primary sources.
+
+### Added
+
+- README "What runs": the scripts only compute and print (no network, no files, no subprocesses); the skill asks Claude to run them and to re-check dated facts with its own web tools.
+- `ref/facts.md` rows: Unreal royalty, GameMaker's 2027-01-01 licence change, Steam AI content disclosure (January 2026 rules), loot-box rules outside Korea (App Store, Google Play, Belgium, PEGI/ESRB, EU CPC 2025 principles).
+- A short harm and regulation note next to the mobile business models, and source tags (author, year) on the psychology claims that have evidence.
+
+### Changed
+
+- `engine/engine-selection.md`: an existing project keeps its engine (rule 6); a firm console target outranks the 2D/3D question; licence numbers point to `ref/facts.md`.
+- `skills/claude-code-bridge.md`: three small files (CLAUDE.md, docs/GAME.md, tasks/BACKLOG.md) instead of a five-document Unity template; naming rules per engine (GDScript snake_case, C# PascalCase).
+- `skills/indie-marketing.md`: only the order and constraints of the Steam page, Next Fest, wishlists and key distribution remain (335 to about 60 lines).
+- `skills/platform-fit.md`: the FOMO question became a neutral one about seasonal content; "recommended BM" became "common BM".
+- `presets/idle-rpg.md`: offline efficiency and cap are the same for every player; time-skip next to deliberate walls is flagged as the "Pay to Skip" dark pattern; prestige loop added.
+- `presets/metroidvania.md`: the true ending is tied to items, not completion percent.
+- Psychology wording in `skills/solo-dev-survival.md` and the presets now separates findings from rules of thumb (work hours, holidays, public announcements, choice overload, moral choices).
+- SKILL.md rule 1 quotes Derek Yu's tips 11 to 13 instead of claiming what ends most solo projects; rule 4 covers `skills/` and `engine/` numbers too.
+
+### Removed
+
+- `eval()` in the visual-novel flag example (replaced by a small AND/NOT parser).
+- Unsourced claims: Steam's "first 72 hours", a five-factor Steam algorithm, a 2024-2025 Steam statistics block, POI "every 2 to 3 minutes", a God of War silent-choice reference, a Witcher 3 "discovery" quote.
+- v1 leftovers: `S-06`/`S-07`/`S-10`/`S-13` labels and the `DATA_FRESHNESS` banners.
+
+### Fixed
+
+- Wrong genre references (Dave the Diver as a narrative RPG, Rise of Kingdoms as an idle RPG), the Disco Elysium skill list (24 skills, 6-6 and 1-1 rules), deck sizes, the simulation tier check (now subtracts input value), stale W4 and Unity price rows, typos.
+
 ## [2.0.0] - 2026-12-07
 
 Measured, not guessed: 14 eval cases (10 realistic requests, 4 held out from the redesign), each run with and without the skill. With Claude Sonnet 5.5, v1.1.0 scored 0.90 with the skill and gained +0.03 over no skill; v2.0.0 scores 0.96 and gains +0.09. Haiku rarely loads either version, so its runs say little.

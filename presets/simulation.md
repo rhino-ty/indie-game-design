@@ -43,33 +43,37 @@
 ## 수치 템플릿
 
 ### 생산 사슬 밸런싱
+상위 공정은 **투입 자원의 가치를 빼고도** 초당 가치가 하위 공정보다 높아야 플레이어가 위로 올라간다.
+투입을 빼지 않고 `value / time` 만 보면 역전을 놓친다.
+
 ```python
-# 생산 시간 vs 가치 비율 설계
 resources = {
-    '나무':      {'time': 10, 'value': 1,   'tier': 1},
-    '판자':      {'time': 20, 'value': 3,   'tier': 2, 'needs': {'나무': 2}},
-    '가구':      {'time': 60, 'value': 12,  'tier': 3, 'needs': {'판자': 3}},
-    '명품가구':  {'time': 180,'value': 50,  'tier': 4, 'needs': {'가구': 2, '금속': 1}},
+    '나무':     {'time': 10,  'value': 1,   'tier': 1},
+    '금속':     {'time': 15,  'value': 1.5, 'tier': 1},
+    '판자':     {'time': 20,  'value': 5,   'tier': 2, 'needs': {'나무': 2}},
+    '가구':     {'time': 60,  'value': 27,  'tier': 3, 'needs': {'판자': 3}},
+    '명품가구': {'time': 180, 'value': 120, 'tier': 4, 'needs': {'가구': 2, '금속': 1}},
 }
 
-def efficiency_check(resource_chain):
-    """생산 사슬 효율 검증 - 상위 티어가 하위 티어보다 시간당 가치가 높아야 함"""
-    for name, r in resource_chain.items():
-        time_value = r['value'] / r['time']
-        print(f"{name}: 시간당 가치 = {time_value:.3f}")
+def value_added_per_sec(name):
+    r = resources[name]
+    inputs = sum(resources[k]['value'] * n for k, n in r.get('needs', {}).items())
+    return (r['value'] - inputs) / r['time']
+
+def check_tiers():
+    by_tier = {}
+    for name, r in resources.items():
+        by_tier.setdefault(r['tier'], []).append(value_added_per_sec(name))
+    tiers = sorted(by_tier)
+    for lo, hi in zip(tiers, tiers[1:]):
+        ok = min(by_tier[hi]) > max(by_tier[lo])
+        print(f"T{lo} -> T{hi}: {'OK' if ok else '역전'} "
+              f"({max(by_tier[lo]):.3f} -> {min(by_tier[hi]):.3f})")
+
+check_tiers()
 ```
 
-### 균형 인구/자원 비율 (도시 건설)
-```
-인구 100명당 필요 자원 생산:
-- 식량: 2단위/분
-- 주거: 인구 × 1 유닛
-- 에너지: 인구 × 0.5 kW
-- 물: 인구 × 0.8 단위/분
-
-성장률: 자원 잉여율 × 인구 × 0.01 (월간)
-이탈률: 자원 부족 시 인구 × 0.05 (월간)
-```
+도시 건설의 인구 · 자원 비율은 게임마다 달라 고정 비율을 두지 않는다. 병목은 플레이테스트 로그로 찾는다.
 
 ---
 

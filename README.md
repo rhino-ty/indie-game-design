@@ -15,12 +15,19 @@ A strong model already knows MDA, three-act structure and how to write a GDD. Th
    - `gacha.py`: exact pull distribution with hard and soft pity, 50/50 featured units, cost and "chance within my budget" (mean, median, p90, p99, share of players hitting pity)
    - `enhance.py`: expected tries and cost to +N when failures can drop a level or destroy the item (solved as a Markov chain)
    - `retention.py`: power-law retention curve from two measured days, and LTV
-2. **Dated facts with sources** (`ref/facts.md`): Next Fest is once per game and the February 2027 edition was cancelled, Unity Personal's US$200K cap, Godot's console path after W4's December 2026 donation, Korea's probability-item disclosure law, FMOD/Wwise free tiers. Each row has a last-checked date and where to re-check.
+2. **Dated facts with sources** (`ref/facts.md`): Next Fest is once per game and the February 2027 edition was cancelled, Unity and Unreal licence terms, GameMaker's 2027 licence change, Godot's console path after W4's December 2026 donation, Steam's AI disclosure rules, Korea's probability-item law and loot-box rules in app stores and other countries, FMOD/Wwise free tiers. Each row has a last-checked date and where to re-check.
 3. **Rules for shipping**: size the plan to real hours and name the cuts; treat a restart or engine switch as the restart loop until a concrete blocker is named; start the Steam page months before release; answer narrow questions narrowly.
 
 Plus a fixed Steam-vs-mobile scoring rubric, ten genre presets with genre-specific edge cases, and a GDD-to-`CLAUDE.md` bridge for Claude Code projects.
 
 It does not write engine code (Unity, Godot, Unreal scripts).
+
+## What runs
+
+- `scripts/*.py` are plain Python 3, standard library only. Each reads its command-line arguments, computes, and prints to stdout. They open no network connections, read or write no files, and start no other processes. `scripts/test_scripts.py` imports them and runs `unittest` the same way.
+- When a question needs balancing numbers, the skill tells Claude to run one of these scripts with its shell tool (rule 2 in `SKILL.md`). Without a shell tool, Claude shows the command instead and says it was not run.
+- When a dated fact in `ref/facts.md` is old or a decision depends on it, the skill tells Claude to re-check it with its own web search or fetch tool (rule 3). Those requests are Claude's normal tool calls under your permissions. The plugin itself sends nothing.
+- Nothing is downloaded or installed. The plugin has no hooks, MCP servers, commands or agents: it is one skill and the files listed below.
 
 ## Install
 

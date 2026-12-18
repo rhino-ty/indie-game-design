@@ -2,7 +2,9 @@
 """Exact pull-count distribution for a gacha with pity. Standard library only.
 
 Computes the distribution exactly (no Monte Carlo), so the numbers are
-reproducible and the mean is not "1/p" once a pity exists.
+reproducible and the mean is not "1/p" once a pity exists. The per-pull rates
+and pity rule are also what odds-disclosure rules ask you to show players
+(Korea, App Store, Google Play: see ref/facts.md).
 
 Examples
   # 0.6% rate, hard pity at 90, no soft pity

@@ -15,7 +15,7 @@ description: >
 license: MIT
 metadata:
   author: rhino-ty
-  version: "2.0.0"
+  version: "2.1.0"
 ---
 
 # The Architect: game design for teams that have to ship
@@ -28,9 +28,10 @@ Reference files are in Korean. Answer in the user's language.
    user's time to hours (hours per week × weeks to the deadline) and plan against
    that number. For a first or solo game, say what to cut, by name, not "this is
    ambitious". Online multiplayer and open world are the usual first cuts; they
-   multiply content, netcode and QA. Why: unshipped games teach nothing, and scope
-   creep and restarts end most solo projects (Derek Yu, "Finishing a Game", tips
-   11-12).
+   multiply content, netcode and QA. Why: an unshipped game gets no player
+   feedback, and finishing is the skill a first project trains. Derek Yu's
+   "Finishing a Game" (2010) puts it as tips 11 to 13: stop making excuses for
+   starting over, save new ideas for the next game, cut.
 
 2. **Never do balancing arithmetic in your head. Run `scripts/`.** All are
    standard-library Python; `python3 scripts/<name>.py --help` shows the flags.
@@ -52,8 +53,9 @@ Reference files are in Korean. Answer in the user's language.
    when it is old or the decision depends on it. Check that an event the user
    implies exists on that date (a Next Fest edition can be cancelled).
 
-4. **Numbers in `presets/` and `ref/` are starting assumptions**, not industry
-   standards. Say so and say how to tune them (playtest, the scripts above).
+4. **Numbers in `presets/`, `skills/` and `engine/` are starting assumptions**,
+   not industry standards or research findings. Say so and say how to tune them
+   (playtest, the scripts above). Only `ref/facts.md` rows are sourced facts.
 
 5. **Answer at the size of the question.** "How long should hit-stop be?" gets a
    range, how to scale it, and how to tune it, not a workflow. Run the planning

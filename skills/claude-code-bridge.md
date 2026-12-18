@@ -1,213 +1,92 @@
-> 🔧 **Claude Code 전용 파일**
-> 이 파일의 코드 구조는 Claude Code가 프로젝트를 시작할 때 **베이스 템플릿**으로 사용한다.
-> **복붙 금지. 반드시 아래 원칙에 따라 수정 후 사용:**
-> - 게임 장르와 아키텍처에 맞게 구조 재설계
-> - 디렉토리 구조는 실제 프로젝트에 맞게 변경
-> - 스켈레톤 코드는 엔진과 팀 컨벤션에 맞게 재작성
-> - 이 파일의 예시를 그대로 따라가지 말 것 — 설계는 개발자가 결정
-
-# S-06: Claude Code 브릿지
+# Claude Code 브릿지: 기획을 작업 문서로
 
 ## 목적
-기획 문서(GDD)를 Claude Code가 즉시 사용할 수 있는 개발 문서로 변환한다.
-CLAUDE.md, 프로젝트 디렉토리 구조, 코딩 컨벤션, 태스크 분해까지 생성.
-
----
-
-## Claude Code가 필요한 문서 계층
+정한 기획을 Claude Code 가 세션마다 읽는 **짧은** 문서로 옮긴다.
+CLAUDE.md 는 세션마다 전부 읽히므로 길수록 매번 비용이 들고 중요한 규칙이 묻힌다.
+시작은 파일 3개면 충분하다. 문서는 필요해질 때 늘린다.
 
 ```
 프로젝트 루트/
-├── CLAUDE.md                   ← Claude Code 핵심 컨텍스트 (항상 로드)
-├── docs/
-│   ├── GDD.md                  ← 게임 기획서 (상세)
-│   ├── SYSTEMS.md              ← 시스템별 상세 스펙
-│   ├── ARCHITECTURE.md         ← 코드 아키텍처 가이드
-│   ├── BALANCE.md              ← 수치 밸런싱 시트
-│   └── NARRATIVE.md            ← 스토리/대화 시스템 스펙
-├── tasks/
-│   ├── BACKLOG.md              ← 전체 태스크 목록
-│   ├── SPRINT_CURRENT.md       ← 현재 진행 중인 작업
-│   └── DONE.md                 ← 완료된 작업 기록
-└── [엔진 프로젝트 폴더]/
+├── CLAUDE.md          ← 엔진 · 규칙 · 문서 위치만 (짧게)
+├── docs/GAME.md       ← 핵심 루프, 시간 예산, 이번 범위, 뺀 것
+└── tasks/BACKLOG.md   ← 위에서부터 하나씩, 한 번에 끝나는 크기
 ```
+
+Godot 은 `project.godot` 이 있는 폴더가 프로젝트 루트(`res://`)다. Unity 는 `Assets/` 의 상위 폴더가 루트다.
+이 세 파일은 그 루트에 둔다.
 
 ---
 
-## CLAUDE.md 마스터 템플릿
+## CLAUDE.md 템플릿
 
 ```markdown
-# [게임 제목] — CLAUDE.md
+# [게임 제목]
 
-## 프로젝트 개요
-- **장르**: [장르]
-- **엔진**: Unity [버전] / Godot [버전]
-- **언어**: C# / GDScript
-- **타겟 플랫폼**: Steam PC / Nintendo Switch / PlayStation
-- **현재 단계**: [프로토타입 / 알파 / 베타 / RC]
+## 이 프로젝트
+- 엔진: [Godot 4.x (GDScript) / Unity 6 (C#)], [2D / 3D]
+- 목표 플랫폼: [Steam / 웹 / 모바일]
+- 개발자 수준: [입문 / 경험 있음]. 입문이면 새 개념을 처음 쓸 때 한두 문장으로 설명한다
+- 한 줄 요약: [예: 시간이 갈수록 빨라지는 장애물을 피하는 한 화면 게임]
 
-## 핵심 게임플레이 한 줄 요약
-> [게임을 한 문장으로. 예: "탑다운 시점의 로그라이트 액션 RPG, 죽음이 곧 성장인 게임"]
+## 작업 규칙
+- 한 번에 기능 하나. 끝나면 실행해서 확인하는 방법(어느 키, 어느 씬)을 알려 준다
+- docs/GAME.md 의 「이번 범위」에 없는 기능은 만들지 않는다. 새 아이디어는 「다음 게임」에 적기만 한다
+- 처음부터 다시 짜자는 말이 나오면, 지금 구조로 풀 수 없는 구체적 문제가 있는지 먼저 확인한다
+- 기능 하나가 끝나면 git 커밋한다
+- 밸런스 수치는 docs/GAME.md 의 표가 원본이다. 코드에 숫자를 흩뿌리지 않는다
 
-## 코드 아키텍처 원칙
-1. **패턴**: [MVC / ECS / ServiceLocator / Observer 등]
-2. **씬 구조**: [씬 분리 방식]
-3. **데이터 관리**: [ScriptableObject / JSON / CSV 등]
-4. **의존성 규칙**: [의존성 방향 정의]
+## 명명 규칙
+[엔진에 맞는 한 줄을 남기고 나머지는 지운다]
+- Godot (공식 GDScript 스타일 가이드): 파일 · 함수 · 변수는 snake_case, class_name 과 노드 이름은 PascalCase, 상수는 CONSTANT_CASE, 시그널은 과거형 snake_case (health_changed)
+- Unity (C# 관례): 클래스 · 메서드 · public 멤버는 PascalCase, 지역 변수와 private 필드는 camelCase, 인터페이스는 I 접두사
 
-## 디렉토리 구조
-```
-Assets/ (Unity) 또는 res/ (Godot)
-├── Scripts/ (또는 src/)
-│   ├── Core/          # 게임 매니저, 씬 매니저
-│   ├── Player/        # 플레이어 컨트롤러, 스탯
-│   ├── Combat/        # 전투 시스템, 데미지 계산
-│   ├── Enemy/         # 적 AI, 행동 트리
-│   ├── UI/            # HUD, 메뉴, 대화창
-│   ├── Systems/       # 퀘스트, 인벤토리, 저장
-│   ├── Data/          # ScriptableObject 정의
-│   └── Utilities/     # 공통 헬퍼, 익스텐션
-├── Data/ (런타임 데이터)
-│   ├── Enemies/       # 적 스탯 데이터
-│   ├── Items/         # 아이템 데이터
-│   ├── Quests/        # 퀘스트 데이터
-│   └── Dialogues/     # 대화 데이터 (JSON)
-└── Art/ / Audio/
-```
-
-## 코딩 컨벤션
-- 클래스명: PascalCase (PlayerController, EnemyAI)
-- 메서드명: PascalCase (TakeDamage, OnPlayerDeath)
-- 변수명: camelCase (maxHealth, currentSpeed)
-- 상수: UPPER_SNAKE_CASE (MAX_PLAYER_LEVEL)
-- 인터페이스: I 접두사 (IDamageable, IInteractable)
-- 이벤트: On 접두사 (OnDeath, OnLevelUp)
-
-## 핵심 시스템 우선순위
-1순위 (MVP 필수):
-  - [ ] PlayerController (이동, 카메라)
-  - [ ] CombatSystem (공격, 피격, 사망)
-  - [ ] EnemyAI (기본 행동 트리)
-  - [ ] SceneManager (씬 전환, 저장)
-
-2순위 (알파):
-  - [ ] QuestSystem
-  - [ ] DialogueSystem
-  - [ ] InventorySystem
-  - [ ] UIFramework
-
-3순위 (베타):
-  - [ ] AudioManager
-  - [ ] ParticleSystem
-  - [ ] SaveSystem (클라우드)
-  - [ ] AchievementSystem
-
-## 현재 작업 컨텍스트
-→ tasks/SPRINT_CURRENT.md 참조
-
-## 알려진 이슈 & 주의사항
-- [이슈 1]
-- [이슈 2]
-
-## 빌드 방법
-```bash
-# Unity
-# File → Build Settings → [플랫폼] → Build
-
-# Godot
-# Project → Export → [플랫폼] → Export Project
-```
+## 지금 할 일
+tasks/BACKLOG.md 의 맨 위 미완료 항목
 ```
 
 ---
 
-## 태스크 분해 시스템 (BACKLOG.md 생성 규칙)
-
-### 태스크 크기 기준
-
-| 크기 | 시간 | 예시 |
-|------|------|------|
-| XS | < 2h | 상수 값 변경, 버그 수정 |
-| S | 2~4h | 단순 UI 컴포넌트, 데이터 클래스 |
-| M | 4~8h | 시스템 1개 (인벤토리 기본) |
-| L | 1~2d | 복합 시스템 (전투 시스템 전체) |
-| XL | 2~5d | 아키텍처 변경, 씬 전체 구축 |
-
-### 태스크 작성 템플릿
+## docs/GAME.md 템플릿
 
 ```markdown
-## TASK-[번호]: [제목]
+# 게임 한 장
 
-**크기**: [XS/S/M/L/XL]  
-**우선순위**: [P0 크리티컬 / P1 높음 / P2 보통 / P3 낮음]  
-**시스템**: [Combat / Player / UI / AI / System]  
-**의존성**: [선행 TASK 번호]
+## 핵심 루프 (세 줄)
+1. 플레이어가 하는 일:
+2. 그러면 바뀌는 것:
+3. 다시 하고 싶은 이유:
 
-### 목표
-[이 태스크가 완료되면 무엇이 가능한가]
+## 시간 예산
+주 [ ]시간 × [ ]주 = [ ]시간. 기능 동결일: [날짜]
 
-### 구현 스펙
-- [구체적 요구사항 1]
-- [구체적 요구사항 2]
+## 이번 범위 (이것만 되면 출시)
+- [ ] ...
 
-### 수용 기준 (Acceptance Criteria)
-- [ ] [테스트 가능한 조건 1]
-- [ ] [테스트 가능한 조건 2]
+## 이번에 뺀 것 (이름으로)
+- ...
 
-### 참고 문서
-- docs/SYSTEMS.md#[섹션]
-- docs/BALANCE.md#[섹션]
+## 수치 표
+| 이름 | 값 | 근거 (scripts/ 명령 또는 플레이테스트) |
+|---|---|---|
+
+## 다음 게임 아이디어 (적기만 한다)
+-
 ```
 
 ---
 
-## 엔진별 초기 CLAUDE.md 자동 생성 규칙
+## tasks/BACKLOG.md 규칙
 
-스킬 실행 시 엔진과 장르를 입력받아 위 템플릿을 즉시 채워서 출력.
+- 항목 하나는 한 세션(1~4시간)에 끝나는 크기로 쪼갠다. 하루를 넘으면 더 쪼갠다
+- 각 항목에 「끝났는지 확인하는 방법」을 한 줄 붙인다 (예: 방향키로 네모가 움직인다)
+- 순서는 「처음부터 끝까지 한 판이 되는 것」이 먼저다. 메뉴 · 저장 · 꾸밈은 그 뒤
 
-입력 파라미터:
-- `engine`: "unity" | "godot"
-- `genre`: preset 장르명
-- `team_size`: "solo" | "small(2~5)" | "medium(6~15)"
-- `target_platform`: "steam" | "console" | "mobile" | "multi"
-
-팀 규모별 아키텍처 조정:
-```
-solo:   최단 경로 우선. ScriptableObject 기반 데이터 관리.
-        패턴: Simple Component + ScriptableObject
-        피할 것: 과도한 추상화, DI 프레임워크
-
-small:  기본 패턴 적용. 이벤트 시스템 도입.
-        패턴: Observer + ServiceLocator
-        피할 것: 엔터프라이즈급 아키텍처
-
-medium: 레이어 분리 명확화. 의존성 주입 고려.
-        패턴: MVC/MVP + ECS 부분 적용
+```markdown
+# 할 일 (위에서부터)
+1. [ ] 플레이어가 움직인다. 확인: 방향키로 이동
+2. [ ] 적 또는 장애물 하나. 확인: 닿으면 로그가 찍힌다
+3. [ ] 게임 오버와 재시작. 확인: 닿으면 멈추고 R 로 다시 시작
+4. [ ] 점수. 확인: 화면 구석에 숫자가 오른다
 ```
 
----
-
-## 문서 동기화 규칙
-
-Claude Code 작업 시 문서와 코드 동기화를 위한 주석 규약:
-
-```csharp
-// Unity C# 예시
-/// <summary>
-/// SYSTEMS.md#combat-system 참조
-/// 데미지 공식: BALANCE.md#damage-formula
-/// </summary>
-public class CombatSystem : MonoBehaviour
-{
-    // TASK-015 구현
-    // 마지막 수정: [날짜] - [변경 내용 한 줄]
-}
-```
-
-```gdscript
-# Godot GDScript 예시
-## SYSTEMS.md#player-controller 참조
-## 마지막 수정: [날짜]
-class_name PlayerController
-extends CharacterBody2D
-```
+1인 프로젝트는 추상화를 미리 늘리지 않는다. 이벤트 버스 · 의존성 주입 같은 구조는 같은 문제가 세 번 나온 뒤에 들인다.
