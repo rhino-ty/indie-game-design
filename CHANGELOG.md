@@ -4,6 +4,18 @@ All notable changes to this skill are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the version in `SKILL.md` (`metadata.version`) follows [Semantic Versioning](https://semver.org/).
 
+## [3.0.0] - 2026-12-19
+
+### Changed
+
+- **Renamed from `game-architect` to `indie-game-design`** (skill name, plugin name, repository). "Architect" read as code architecture and four other skills already used the name; the new name holds the words people search for ("indie game", "game design"). The content is the same as 2.1.0.
+
+### Migration
+
+- Claude Code plugin: `/plugin uninstall game-architect@rhino-ty`, then `/plugin marketplace update rhino-ty` and `/plugin install indie-game-design@rhino-ty`.
+- skills CLI: `npx skills remove game-architect`, then `npx skills add rhino-ty/indie-game-design`.
+- The slash command is now `/indie-game-design`. GitHub redirects the old repository URL.
+
 ## [2.1.0] - 2026-12-18
 
 Review before submitting to the Claude plugin directory: every reference file read, eight beginner and engine scenarios run with the skill, and the game-design and psychology claims checked against primary sources.

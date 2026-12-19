@@ -1,6 +1,8 @@
-# Game Architect
+# Indie Game Design
 
 > Game design skill for solo and small indie teams: scope a first game to what can ship, get balancing numbers from exact calculators instead of mental math, and check the dated facts (Steam rules, engine licences, console porting, Korea's gacha law) that a model cannot know from training.
+
+> Formerly `game-architect` (renamed in 3.0.0 so searches for "indie game" and "game design" find it). If you installed the old name, see [CHANGELOG](CHANGELOG.md#300---2026-12-19).
 
 [![Made with](https://img.shields.io/badge/Made%20with-Claude%20Skills-blueviolet)](https://docs.claude.com)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
@@ -32,15 +34,15 @@ It does not write engine code (Unity, Godot, Unreal scripts).
 ## Install
 
 ```bash
-npx skills add rhino-ty/game-architect -g   # all projects (~/.claude/skills)
-npx skills add rhino-ty/game-architect      # this project only (.claude/skills)
+npx skills add rhino-ty/indie-game-design -g   # all projects (~/.claude/skills)
+npx skills add rhino-ty/indie-game-design      # this project only (.claude/skills)
 ```
 
 Or as a Claude Code plugin, from the [rhino-ty/skills](https://github.com/rhino-ty/skills) marketplace:
 
 ```
 /plugin marketplace add rhino-ty/skills
-/plugin install game-architect@rhino-ty
+/plugin install indie-game-design@rhino-ty
 ```
 
 The calculators also work on their own:
@@ -72,7 +74,7 @@ Reference files are in Korean; the skill answers in the user's language.
 
 v2.0.0 removed the general game-design material (MDA and other frameworks, narrative, audio, juice, procedural generation, personas, post-launch ops, tool lists) and moved the balancing code from markdown into tested scripts.
 
-Why: on 14 eval cases run with and without the skill (Claude Sonnet 5.5, 2 runs each), v1.1.0 scored about the same as no skill at all (mean gain +0.03). v2 scores 0.96 with the skill (v1.1.0: 0.90) and gains where the model lacks facts or a stance: Next Fest is once per game (and the February 2027 edition is cancelled), naming the restart loop, cutting scope by name. With Haiku neither version is loaded often enough to measure. The v1 material is still in the [v1.1.0 release](https://github.com/rhino-ty/game-architect/tree/v1.1.0).
+Why: on 14 eval cases run with and without the skill (Claude Sonnet 5.5, 2 runs each), v1.1.0 scored about the same as no skill at all (mean gain +0.03). v2 scores 0.96 with the skill (v1.1.0: 0.90) and gains where the model lacks facts or a stance: Next Fest is once per game (and the February 2027 edition is cancelled), naming the restart loop, cutting scope by name. With Haiku neither version is loaded often enough to measure. The v1 material is still in the [v1.1.0 release](https://github.com/rhino-ty/indie-game-design/tree/v1.1.0).
 
 ## License
 

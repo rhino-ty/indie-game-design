@@ -1,15 +1,16 @@
 {
-  "name": "game-architect",
-  "version": "2.1.0",
+  "name": "indie-game-design",
+  "version": "3.0.0",
   "description": "Game design for solo and small indie teams: scope to ship, exact balancing calculators (TTK, gacha pity, enhancement, retention), and dated Steam, engine and legal facts.",
   "author": {
     "name": "Taeyeon Yoon",
     "url": "https://github.com/rhino-ty"
   },
-  "homepage": "https://github.com/rhino-ty/game-architect",
-  "repository": "https://github.com/rhino-ty/game-architect",
+  "homepage": "https://github.com/rhino-ty/indie-game-design",
+  "repository": "https://github.com/rhino-ty/indie-game-design",
   "license": "MIT",
   "keywords": [
+    "indie-game",
     "game-design",
     "balancing",
     "gacha",

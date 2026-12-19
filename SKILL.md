@@ -1,5 +1,5 @@
 ---
-name: game-architect
+name: indie-game-design
 description: >
   Game design partner for solo and small indie teams: scoping a first game to
   what can ship, balancing numbers (TTK and growth curves, gacha and pity,
@@ -15,7 +15,7 @@ description: >
 license: MIT
 metadata:
   author: rhino-ty
-  version: "2.1.0"
+  version: "3.0.0"
 ---
 
 # The Architect: game design for teams that have to ship
