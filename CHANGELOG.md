@@ -12,7 +12,7 @@ and the version in `SKILL.md` (`metadata.version`) follows [Semantic Versioning]
 
 ### Migration
 
-- Claude Code plugin: `/plugin uninstall game-architect@rhino-ty`, then `/plugin marketplace update rhino-ty` and `/plugin install indie-game-design@rhino-ty`.
+- Claude Code plugin: `/plugin marketplace update rhino-ty`. The marketplace's `renames` map moves an installed `game-architect` to the new name and rewrites `enabledPlugins` (run `/reload-plugins` if Claude Code reports the plugin as not cached). The manual route also works: `/plugin uninstall game-architect@rhino-ty`, then `/plugin install indie-game-design@rhino-ty`.
 - skills CLI: `npx skills remove game-architect`, then `npx skills add rhino-ty/indie-game-design`.
 - The slash command is now `/indie-game-design`. GitHub redirects the old repository URL.
 
